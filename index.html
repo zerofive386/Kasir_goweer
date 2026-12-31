@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#111111">
+
+  <title>Kasir GOWEER</title>
+
+  <style>
+    /* ========================================================= */
+    /* STYLING TAMPILAN APLIKASI KASIR                           */
+    /* ========================================================= */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 10px;
+      background-color: #f4f4f9;
+      color: #333;
+    }
+    header {
+      text-align: center;
+      background: #111;
+      color: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    header h2 { margin: 0; font-size: 18px; color: #ff4d4d; }
+    header p { margin: 4px 0 0; font-size: 11px; color: #ccc; }
+
+    .app-logo {
+      width: 45px;
+      height: 45px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ff4d4d;
+      margin-bottom: 4px;
+      display: none;
+    }
+    .btn-ubah-logo {
+      background: transparent;
+      border: 1px dashed #777;
+      color: #ccc;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    /* Styling Fitur Input Dikte Otomatis */
+    .voice-box {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .input-dikte {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      font-size: 13px;
+      border: 2px solid #111;
+      border-radius: 6px;
+      outline: none;
+    }
+    .input-dikte:focus {
+      border-color: #ff4d4d;
+    }
+    .voice-status {
+      font-size: 11px;
+      color: #555;
+      margin-top: 6px;
+      line-height: 1.4;
+      min-height: 16px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin: 10px 0 6px 0;
+      border-left: 4px solid #ff4d4d;
+      padding-left: 6px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .menu-card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .menu-card:active { background: #ffe6e6; }
+    .menu-card h4 { margin: 0 0 4px; font-size: 12px; }
+    .menu-card p { margin: 0; font-size: 12px; font-weight: bold; color: #ff4d4d; }
+    
+    .menu-card-custom {
+      border: 2px dashed #007bff;
+      background: #f8fbff;
+    }
+
+    .cart-box {
+      background: white;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .meja-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      background: #f8f9fa;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #e0e0e0;
+    }
+    .meja-box label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #555;
+    }
+    .input-meja {
+      flex: 1;
+      padding: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { font-size: 12px; padding: 6px 2px; border-bottom: 1px solid #eee; text-align: left; }
+    .btn-del { 
+      background: #ff4d4d; 
+      color: white; 
+      border: none; 
+      padding: 4px 8px; 
+      border-radius: 4px; 
+      font-size: 11px; 
+      font-weight: bold;
+      cursor: pointer; 
+    }
+
+    .total-section {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 15px;
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 2px solid #ddd;
+    }
+
+    .pay-btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-pay-tunai {
+      flex: 1;
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-pay-qris {
+      flex: 1;
+      background: #17a2b8;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-rekap {
+      width: 100%;
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 6px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .btn-excel {
+      width: 100%;
+      background: #218838;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 6px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .btn-hapus-trx {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 3px 6px;
+      font-size: 10px;
+      border-radius: 3px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Modal Styling */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    .modal-content {
+      background: white;
+      width: 94%;
+      max-height: 88vh;
+      border-radius: 8px;
+      padding: 12px;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+    .btn-close {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      width: 100%;
+      margin-top: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .quick-cash-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .btn-quick-cash {
+      background: #e9ecef;
+      border: 1px solid #ccc;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .input-cash {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      box-sizing: border-box;
+      border: 2px solid #28a745;
+      border-radius: 6px;
+      text-align: right;
+    }
+
+    .info-kembalian-box {
+      background: #e2f0d9;
+      border: 1px solid #c3e6cb;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .report-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      background: #e9ecef;
+      border: none;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #007bff; color: white; }
+
+    .filter-box {
+      background: #f1f3f5;
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .filter-box label {
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .filter-box input {
+      padding: 4px 6px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      flex: 1;
+    }
+
+    .rekap-table {
+      width: 100%;
+      font-size: 11px;
+      border-collapse: collapse;
+    }
+    .rekap-table th {
+      background: #f1f1f1;
+      border-bottom: 2px solid #ccc;
+      padding: 6px 3px;
+      text-align: left;
+    }
+    .rekap-table td {
+      padding: 6px 3px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+    
+    .badge-pay {
+      display: inline-block;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: bold;
+    }
+    .badge-tunai { background: #e2f0d9; color: #28a745; }
+    .badge-qris { background: #d9edf7; color: #17a2b8; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img id="display-logo" class="app-logo" alt="Logo Goweer">
+    <h2>GOWEER</h2>
+    <p>Mie Level & Pangsit Basah | Imogiri, Bantul</p>
+    <div>
+      <label class="btn-ubah-logo">
+        Ganti Logo Usaha <input type="file" id="input-logo" accept="image/*" style="display: none;" onchange="prosesUploadLogo(event)">
+      </label>
+    </div>
+  </header>
+
+  <!-- FITUR INPUT PESANAN VIA DIKTE KEYBOARD HP (OTOMATIS MASUK) -->
+  <div class="voice-box">
+    <input
+      type="text"
+      id="input-dikte"
+      class="input-dikte"
+      placeholder="Ketuk lalu tekan mic di keyboard HP (otomatis masuk)..."
+      autocomplete="off"
+      oninput="jadwalProsesOtomatis()"
+      onkeydown="if(event.key==='Enter'){ clearTimeout(timerDikte); prosesDariDikte(); }"
+    >
+    <div id="voice-status" class="voice-status">
+      Contoh: "pb goju", "bolog", "aglio", "kari", "pg korea", "laksa", "buldak"
+    </div>
+  </div>
+
+  <div class="section-title">Pilih Menu Usaha</div>
+  <div class="menu-grid" id="menu-container"></div>
+
+  <div class="cart-box">
+    <div class="section-title" style="margin-top:0;">Keranjang Pesanan</div>
+    
+    <div class="meja-box">
+      <label for="input-no-meja">🪑 No. Meja/Kursi:</label>
+      <input type="text" id="input-no-meja" class="input-meja" placeholder="Contoh: 01, Dibungkus, atau -">
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Menu</th>
+          <th>Qty</th>
+          <th>Subtotal</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="cart-items">
+        <tr><td colspan="4" style="text-align:center; color:#888;">Belum ada pesanan dipilih</td></tr>
+      </tbody>
+    </table>
+
+    <div class="total-section">
+      <span>Total Bayar:</span>
+      <span>Rp <span id="grand-total">0</span></span>
+    </div>
+
+    <div class="pay-btn-group">
+      <button class="btn-pay-tunai" onclick="bukaModalTunai()">Bayar Tunai</button>
+      <button class="btn-pay-qris" onclick="prosesPembayaranRawBT('QRIS', 0, 0)">Bayar QRIS</button>
+    </div>
+    
+    <button class="btn-rekap" onclick="bukaRekap('harian')">Lihat Laporan & Rekap</button>
+  </div>
+
+  <div id="tunai-modal" class="modal-bg">
+    <div class="modal-content">
+      <h3 style="margin-top:0; text-align:center; color:#28a745;">Pembayaran Tunai</h3>
+      
+      <div style="font-size: 13px; margin-bottom: 8px;">
+        Total Tagihan: <b id="modal-total-tagihan" style="font-size: 16px; color: #ff4d4d;">Rp 0</b>
+      </div>
+
+      <label style="font-size: 12px; font-weight: bold;">Uang Diterima (Rp):</label>
+      <input type="number" id="input-uang-diterima" class="input-cash" placeholder="0" oninput="hitungKembalian()">
+
+      <div class="quick-cash-grid">
+        <button class="btn-quick-cash" onclick="pilihNominalCepat('pas')">Uang Pas</button>
+        <button class="btn-quick-cash" onclick="pilihNominalCepat(10000)">10.000</button>
+        <button class="btn-quick-cash" onclick="pilihNominalCepat(20000)">20.000</button>
+        <button class="btn-quick-cash" onclick="pilihNominalCepat(50000)">50.000</button>
+        <button class="btn-quick-cash" onclick="pilihNominalCepat(100000)">100.000</button>
+      </div>
+
+      <div class="info-kembalian-box">
+        <b>Kembalian:</b>
+        <div id="text-kembalian" style="font-size: 18px; font-weight: bold; color: #28a745;">Rp 0</div>
+      </div>
+
+      <button class="btn-pay-tunai" style="width: 100%; margin-top: 12px;" onclick="konfirmasiBayarTunai()">Selesaikan Pembayaran</button>
+      <button class="btn-close" onclick="tutupModalTunai()">Batal</button>
+    </div>
+  </div>
+
+  <div id="rekap-modal" class="modal-bg">
+    <div class="modal-content">
+      <h3 style="margin-top:0; text-align:center; color:#007bff;">Laporan Usaha GOWEER</h3>
+      
+      <div class="report-tabs">
+        <button class="tab-btn active" id="tab-harian" onclick="bukaRekap('harian')">Harian</button>
+        <button class="tab-btn" id="tab-rentang" onclick="bukaRekap('rentang')">Rentang Tanggal</button>
+        <button class="tab-btn" id="tab-tahunan" onclick="bukaRekap('tahunan')">Semua Data</button>
+      </div>
+
+      <!-- FILTER TANGGAL TUNGGAL UNTUK HARIAN -->
+      <div id="box-filter-harian" class="filter-box" style="display: none;">
+        <div class="filter-row">
+          <label for="filter-date">📅 Pilih Tanggal:</label>
+          <input type="date" id="filter-date" onchange="bukaRekap('harian')">
+        </div>
+      </div>
+
+      <!-- FILTER RENTANG TANGGAL (TANGGAL MULAI S/D TANGGAL SELESAI) -->
+      <div id="box-filter-rentang" class="filter-box" style="display: none;">
+        <div class="filter-row">
+          <label for="filter-date-start">📅 Dari Tanggal:</label>
+          <input type="date" id="filter-date-start" onchange="bukaRekap('rentang')">
+        </div>
+        <div class="filter-row">
+          <label for="filter-date-end">📅 Sampai Tanggal:</label>
+          <input type="date" id="filter-date-end" onchange="bukaRekap('rentang')">
+        </div>
+      </div>
+
+      <div style="background: #f8f9fa; padding: 8px; border-radius: 6px; margin-bottom: 10px; font-size: 12px;">
+        <div><b>Total Tunai:</b> <span id="rekap-tunai" style="color: #28a745; font-weight: bold;">Rp 0</span></div>
+        <div><b>Total QRIS:</b> <span id="rekap-qris" style="color: #17a2b8; font-weight: bold;">Rp 0</span></div>
+      </div>
+
+      <div class="section-title" id="label-rincian" style="font-size: 12px; margin: 8px 0 4px 0;">Penjualan Per-Item:</div>
+      <div style="max-height: 220px; overflow-y: auto;">
+        <table class="rekap-table">
+          <thead>
+            <tr>
+              <th>Nama Menu</th>
+              <th style="text-align:center;">Qty</th>
+              <th style="text-align:right;">Total</th>
+              <th style="text-align:center;">Bayar</th>
+              <th style="text-align:center;">Meja</th>
+              <th style="text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rekap-item-list">
+            <tr><td colspan="6" style="text-align:center; color:#888;">Belum ada data</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-weight: bold; font-size: 14px; border-top: 2px solid #ddd; padding-top: 8px; margin-top: 8px; display: flex; justify-content: space-between;">
+        <span id="label-total-teks">Total Keseluruhan:</span>
+        <span id="rekap-total-omzet" style="color: #d9534f;">Rp 0</span>
+      </div>
+
+      <button class="btn-excel" onclick="eksporKeExcel()">📥 Ekspor Laporan Per-Item ke Excel</button>
+      <button class="btn-close" onclick="tutupRekap()">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    const menuList = [
+      { id: 1, name: "Mie Original (Lvl 1-3)", price: 12000 },
+      { id: 2, name: "Mie Chili Oil", price: 12000 },
+      { id: 3, name: "Spaghetti Bolognese", price: 12000 },
+      { id: 4, name: "Spaghetti Aglio Olio", price: 12000 },
+      { id: 5, name: "Spaghetti Carbonara", price: 12000 },
+      { id: 6, name: "Mie Kuah Pedas Laksa", price: 12000 },
+      { id: 7, name: "Korean Noodle Soup", price: 12000 },
+      { id: 8, name: "Pangsit Kuah Cuanki", price: 12000 },
+      { id: 9, name: "Mie Kuah Kari Creamy", price: 12000 },
+      { id: 10, name: "Pangsit Goreng Korea", price: 7000 },
+      { id: 11, name: "Pangsit Basah Gochujang", price: 6000 },
+      { id: 12, name: "Pangsit Basah Carbonara", price: 6000 },
+      { id: 13, name: "Pangsit Basah Mentai", price: 6000 },
+      { id: 14, name: "Pangsit Goreng", price: 6000 },
+      { id: 18, name: "Pangsit Basah Chili Oil", price: 7000 },
+      { id: 19, name: "Pangsit Basah Cheese Lava", price: 7000 },
+      { id: 20, name: "Pangsit Basah Keju", price: 6000 },
+      { id: 21, name: "Pangsit Basah Saus Padang", price: 8000 },
+      { id: 22, name: "Pangsit Basah Jelethot", price: 8000 },
+      { id: 15, name: "Es Teh", price: 3000 },
+      { id: 16, name: "Es Jeruk", price: 4000 },
+      { id: 17, name: "Air Es", price: 0 },
+      { id: 999, name: "Lain-lain (Ketik Manual)", price: "custom" }
+    ];
+
+    // Daftar kata kunci suara/dikte terstruktur (PB / SP / PG / Mie Kuah)
+    const voiceAliases = [
+      // Pangsit Basah (PB)
+      { id: 21, phrases: ["pangsit basah saus padang", "pangsit saus padang", "pb saus padang", "pb padang"] },
+      { id: 22, phrases: ["pangsit basah jelethot", "pangsit basah jeletot", "pangsit jelethot", "pangsit jeletot", "pb jelethot", "pb jeletot", "pb jele"] },
+      { id: 19, phrases: ["pangsit basah cheese lava", "pangsit basah keju lava", "pangsit cheese lava", "pb cheese lava", "pb keju lava", "pb lava"] },
+      { id: 18, phrases: ["pangsit basah chili oil", "pangsit basah cili oil", "pangsit chili oil", "pb chili oil", "pb cili oil", "pb chili", "pb cili"] },
+      { id: 11, phrases: ["pangsit basah gochujang", "pangsit basah gocujang", "pangsit gochujang", "pb gochujang", "pb gocujang", "pb gochu", "pb gocu", "pb goju"] },
+      { id: 12, phrases: ["pangsit basah carbonara", "pangsit basah karbonara", "pangsit carbonara", "pangsit karbonara", "pb carbonara", "pb karbonara", "pb carbo", "pb karbo", "pb karbu"] },
+      { id: 13, phrases: ["pangsit basah mentai", "pangsit mentai", "pb mentai"] },
+      { id: 20, phrases: ["pangsit basah keju", "pangsit keju", "pb keju"] },
+
+      // Pangsit Goreng (PG)
+      { id: 10, phrases: ["pangsit goreng korea", "pangsit korea", "pg korea", "pg korean"] },
+      { id: 14, phrases: ["pangsit goreng", "pg"] },
+
+      // Spaghetti (SP)
+      { id: 3,  phrases: ["spaghetti bolognese", "spageti bolognese", "spageti bolones", "sp bolognese", "sp bolones", "sp bolog", "sp bolo", "bolog"] },
+      { id: 4,  phrases: ["spaghetti aglio olio", "spageti aglio olio", "sp aglio olio", "sp aglio", "aglio"] },
+      { id: 5,  phrases: ["spaghetti carbonara", "spageti carbonara", "spageti karbonara", "sp carbonara", "sp karbonara", "sp carbo", "sp karbo", "sp karbu"] },
+
+      // Mie Kuah (cukup kata belakangnya)
+      { id: 8,  phrases: ["pangsit kuah cuanki", "pangsit cuanki", "cuanki"] },
+      { id: 6,  phrases: ["mie kuah pedas laksa", "mi kuah pedas laksa", "mie laksa", "mi laksa", "laksa"] },
+      { id: 7,  phrases: ["korean noodle soup", "korean noodle", "noodle soup", "noodle", "buldak"] },
+      { id: 9,  phrases: ["mie kuah kari creamy", "mi kuah kari creamy", "kari creamy", "kari crimy", "kari"] },
+
+      // Mie Level
+      { id: 1,  phrases: ["mie original", "mi original", "mie ori", "mi ori", "ori"] },
+      { id: 2,  phrases: ["mie chili oil", "mi chili oil", "mie cili oil", "mi cili oil", "mie chili", "mi chili", "mie cili", "mi cili"] },
+
+      // Minuman
+      { id: 15, phrases: ["es teh", "esteh", "es te", "teh"] },
+      { id: 16, phrases: ["es jeruk", "esjeruk", "jeruk"] },
+      { id: 17, phrases: ["air es", "es putih", "air"] }
+    ];
+
+    let cart = [];
+    let currentMode = 'harian';
+    let timerDikte = null;
+
+    // =========================================================
+    // FITUR PROSES PESANAN OTOMATIS DARI KOTAK DIKTE KEYBOARD
+    // =========================================================
+    function jadwalProsesOtomatis() {
+      clearTimeout(timerDikte);
+      const inputEl = document.getElementById("input-dikte");
+      const statusEl = document.getElementById("voice-status");
+      const teks = inputEl.value.trim();
+
+      if (!teks) return;
+
+      statusEl.innerHTML = "⏳ Menunggu kalimat selesai...";
+      timerDikte = setTimeout(() => {
+        prosesDariDikte();
+      }, 1300);
+    }
+
+    function prosesDariDikte() {
+      const inputEl = document.getElementById("input-dikte");
+      const teks = inputEl.value.trim();
+      if (!teks) return;
+
+      const berhasil = prosesPerintahSuara(teks);
+      if (berhasil) {
+        inputEl.value = "";
+      }
+    }
+
+    function normalisasiTeksSuara(teks) {
+      let hasil = teks.toLowerCase();
+      hasil = hasil.replace(/[.,!?]/g, " ");
+      hasil = hasil.replace(/\s+/g, " ").trim();
+
+      const petaAngka = {
+        "nol": "0", "kosong": "0",
+        "satu": "1", "se": "1", "sebiji": "1", "sebungkus": "1 bungkus", "seporsi": "1 porsi",
+        "dua": "2", "tiga": "3", "empat": "4", "lima": "5",
+        "enam": "6", "tujuh": "7", "delapan": "8", "sembilan": "9", "sepuluh": "10",
+        "sebelas": "11"
+      };
+
+      // Ubah "dua belas" terlebih dahulu sebelum "dua"
+      hasil = hasil.replace(/\bdua belas\b/g, "12");
+      Object.keys(petaAngka).forEach(kata => {
+        const regex = new RegExp(`\\b${kata}\\b`, "g");
+        hasil = hasil.replace(regex, petaAngka[kata]);
+      });
+
+      return hasil;
+    }
+
+    function prosesPerintahSuara(teksAsli) {
+      const statusEl = document.getElementById("voice-status");
+      const inputMeja = document.getElementById("input-no-meja");
+      let teks = normalisasiTeksSuara(teksAsli);
+
+      let infoStatus = "";
+      let hasilMeja = "";
+
+      // 1. Deteksi Meja / Dibungkus / Makan di tempat
+      const regexMeja = teks.match(/\bmeja\s*(\d+[a-z]?)\b/);
+      if (regexMeja) {
+        hasilMeja = "Meja " + regexMeja[1];
+        inputMeja.value = hasilMeja;
+        infoStatus = hasilMeja;
+        teks = teks.replace(regexMeja[0], " ");
+      } else if (/\b(dibungkus|bungkus|bawa pulang|take away|takeaway)\b/.test(teks)) {
+        hasilMeja = "Dibungkus";
+        inputMeja.value = hasilMeja;
+        infoStatus = hasilMeja;
+        teks = teks.replace(/\b(dibungkus|bungkus|bawa pulang|take away|takeaway)\b/g, " ");
+      } else if (/\b(makan di tempat|makan ditempat|dine in|dinein)\b/.test(teks)) {
+        hasilMeja = "Makan di tempat";
+        inputMeja.value = hasilMeja;
+        infoStatus = hasilMeja;
+        teks = teks.replace(/\b(makan di tempat|makan ditempat|dine in|dinein)\b/g, " ");
+      }
+
+      // 2. Deteksi catatan level / pedas / cabe SEBELUM mencari qty agar angka level/cabe tidak tertukar jadi jumlah pesanan
+      const catatanArray = [];
+      const regexLevel = teks.match(/\b(?:level|lvl|lev)\s*([0-3])\b/);
+      if (regexLevel) {
+        catatanArray.push("Level " + regexLevel[1]);
+        teks = teks.replace(regexLevel[0], " ");
+      }
+      const regexCabe = teks.match(/\b(?:cabe|cabai)\s*([1-3])\b/);
+      if (regexCabe) {
+        catatanArray.push("Cabe " + regexCabe[1]);
+        teks = teks.replace(regexCabe[0], " ");
+      }
+      if (/\b(?:pedas|pedes)\s*(?:dikit|sedikit)\b/.test(teks)) {
+        catatanArray.push("Pedas dikit");
+        teks = teks.replace(/\b(?:pedas|pedes)\s*(?:dikit|sedikit)\b/g, " ");
+      } else if (/\b(?:tidak|gak|nggak|ndak|ga)\s*(?:pedas|pedes)\b/.test(teks)) {
+        catatanArray.push("Tidak pedas");
+        teks = teks.replace(/\b(?:tidak|gak|nggak|ndak|ga)\s*(?:pedas|pedes)\b/g, " ");
+      }
+      const catatanGabungan = catatanArray.join(", ");
+
+      // 3. Cocokkan frasa menu (buat daftar terurut dari frasa terpanjang)
+      const daftarFrasa = [];
+      voiceAliases.forEach(entry => {
+        entry.phrases.forEach(phrase => {
+          daftarFrasa.push({ id: entry.id, phrase: phrase });
+        });
+      });
+      daftarFrasa.sort((a, b) => b.phrase.length - a.phrase.length);
+
+      let teksKerja = " " + teks.replace(/\s+/g, " ").trim() + " ";
+      const menuDitambahkan = [];
+      let catatanSudahDipakai = false;
+
+      daftarFrasa.forEach(item => {
+        const escaped = item.phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`(\\b\\d+\\s+(?:porsi|bungkus|gelas|mangkok|mangkuk|pcs)?\\s*)?\\b${escaped}\\b(\\s*\\d+)?`, "i");
+        const match = teksKerja.match(regex);
+
+        if (match) {
+          let qty = 1;
+          // Cek angka setelah nama menu (contoh: "pb keju 2")
+          if (match[2]) {
+            qty = parseInt(match[2].trim(), 10);
+          } else if (match[1]) {
+            // Cek angka sebelum nama menu (contoh: "2 pb keju")
+            const angkaDepan = match[1].match(/\d+/);
+            if (angkaDepan) qty = parseInt(angkaDepan[0], 10);
+          }
+          if (isNaN(qty) || qty < 1) qty = 1;
+
+          // Tempelkan catatan level/cabe/pedas ke menu makanan pertama (bukan minuman)
+          const isMinuman = [15, 16, 17].includes(item.id);
+          const catatanMenu = (!isMinuman && !catatanSudahDipakai && catatanGabungan) ? catatanGabungan : "";
+          if (catatanMenu) catatanSudahDipakai = true;
+
+          tambahItemDenganQty(item.id, qty, catatanMenu);
+
+          const menuObj = menuList.find(m => m.id === item.id);
+          if (menuObj) {
+            const labelNama = catatanMenu ? `${menuObj.name} - ${catatanMenu}` : menuObj.name;
+            menuDitambahkan.push(`${labelNama} (x${qty})`);
+          }
+
+          // Hapus bagian yang sudah cocok agar tidak terdeteksi ganda
+          teksKerja = teksKerja.replace(match[0], " ");
+        }
+      });
+
+      if (menuDitambahkan.length > 0 || infoStatus) {
+        let pesan = `✅ Terbaca: "<b>${teksAsli}</b>"`;
+        if (menuDitambahkan.length > 0) {
+          pesan += `<br>Masuk keranjang: ${menuDitambahkan.join(", ")}`;
+        }
+        if (infoStatus) {
+          pesan += `<br>Meja/Status: <b>${infoStatus}</b>`;
+        }
+        statusEl.innerHTML = pesan;
+        return true;
+      } else {
+        statusEl.innerHTML = `❓ Menu belum dikenali dari: "<b>${teksAsli}</b>"<br>Coba sebut: "pb goju", "bolog", "aglio", "kari", "pg korea", "laksa", "buldak".`;
+        return false;
+      }
+    }
+
+    function tambahItemDenganQty(id, qty, catatan = "") {
+      const item = menuList.find(m => String(m.id) === String(id));
+      if (!item || item.price === "custom") return;
+
+      const namaAkhir = catatan ? `${item.name} - ${catatan}` : item.name;
+      const cartKey = catatan ? `${item.id}_${catatan.toLowerCase().replace(/\s+/g, '_')}` : String(item.id);
+
+      const existing = cart.find(c => String(c.id) === cartKey);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ ...item, id: cartKey, name: namaAkhir, qty: qty });
+      }
+      updateKeranjang();
+    }
+
+    // Helper untuk mengubah tanggal menjadi format ISO (YYYY-MM-DD)
+    function formatKeISO(d) {
+      let date = new Date(d);
+      let year = date.getFullYear();
+      let month = String(date.getMonth() + 1).padStart(2, '0');
+      let day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // Inisialisasi tanggal default saat aplikasi dibuka
+    function inisialisasiDefaultDate() {
+      const today = new Date();
+      const isoToday = formatKeISO(today);
+
+      document.getElementById("filter-date").value = isoToday;
+      document.getElementById("filter-date-start").value = isoToday;
+      document.getElementById("filter-date-end").value = isoToday;
+    }
+
+    function muatLogo() {
+      const savedLogo = localStorage.getItem("goweer_logo");
+      const displayLogo = document.getElementById("display-logo");
+
+      if (savedLogo) {
+        displayLogo.src = savedLogo;
+        displayLogo.style.display = "inline-block";
+      } else {
+        displayLogo.style.display = "none";
+      }
+    }
+
+    function prosesUploadLogo(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const base64Image = e.target.result;
+          localStorage.setItem("goweer_logo", base64Image);
+          muatLogo();
+          alert("Logo usaha berhasil diperbarui!");
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function tampilkanMenu() {
+      const container = document.getElementById("menu-container");
+      container.innerHTML = "";
+      menuList.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "menu-card";
+        
+        if(item.price === "custom") {
+          card.classList.add("menu-card-custom");
+        }
+
+        card.onclick = () => tambahItem(item.id);
+        
+        let displayPrice = "";
+        if (item.price === "custom") {
+          displayPrice = "Rp ...";
+        } else if (item.price === 0) {
+          displayPrice = "Gratis";
+        } else {
+          displayPrice = `Rp ${item.price.toLocaleString('id-ID')}`;
+        }
+        
+        card.innerHTML = `<h4>${item.name}</h4><p>${displayPrice}</p>`;
+        container.appendChild(card);
+      });
+    }
+
+    function tambahItem(id) {
+      const item = menuList.find(m => String(m.id) === String(id));
+      if (!item) return;
+      
+      if (item.price === "custom") {
+        let inputNominal = prompt("Masukkan total nominal harga (angka saja, contoh: 10000):");
+        
+        if (inputNominal !== null && inputNominal.trim() !== "") {
+          let parsedPrice = parseInt(inputNominal);
+          
+          if (!isNaN(parsedPrice) && parsedPrice > 0) {
+            let customId = 'custom_' + Date.now();
+            cart.push({ id: customId, name: "Lain-lain", price: parsedPrice, qty: 1 });
+            updateKeranjang();
+          } else {
+            alert("Nominal yang dimasukkan tidak valid.");
+          }
+        }
+        return;
+      }
+
+      const existing = cart.find(c => String(c.id) === String(id));
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, id: String(item.id), qty: 1 });
+      }
+      updateKeranjang();
+    }
+
+    function hapusItem(id) {
+      cart = cart.filter(c => String(c.id) !== String(id));
+      updateKeranjang();
+    }
+
+    function updateKeranjang() {
+      const tbody = document.getElementById("cart-items");
+      tbody.innerHTML = "";
+      let total = 0;
+
+      if (cart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#888;">Belum ada pesanan dipilih</td></tr>`;
+        document.getElementById("grand-total").innerText = "0";
+        return;
+      }
+
+      cart.forEach(item => {
+        let subtotal = item.price * item.qty;
+        total += subtotal;
+        let subText = item.price === 0 ? "Gratis" : subtotal.toLocaleString('id-ID');
+        tbody.innerHTML += `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.qty}</td>
+            <td>${subText}</td>
+            <td><button class="btn-del" onclick="hapusItem('${item.id}')">X</button></td>
+          </tr>
+        `;
+      });
+      document.getElementById("grand-total").innerText = total.toLocaleString('id-ID');
+    }
+
+    function bukaModalTunai() {
+      if (cart.length === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+      }
+      let totalTagihan = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById("modal-total-tagihan").innerText = "Rp " + totalTagihan.toLocaleString('id-ID');
+      document.getElementById("input-uang-diterima").value = "";
+      document.getElementById("text-kembalian").innerText = "Rp 0";
+      document.getElementById("tunai-modal").style.display = "flex";
+    }
+
+    function tutupModalTunai() {
+      document.getElementById("tunai-modal").style.display = "none";
+    }
+
+    function pilihNominalCepat(nominal) {
+      let totalTagihan = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      if (nominal === 'pas') {
+        document.getElementById("input-uang-diterima").value = totalTagihan;
+      } else {
+        document.getElementById("input-uang-diterima").value = nominal;
+      }
+      hitungKembalian();
+    }
+
+    function hitungKembalian() {
+      let totalTagihan = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      let uangDiterima = parseFloat(document.getElementById("input-uang-diterima").value) || 0;
+      let kembalian = uangDiterima - totalTagihan;
+
+      const textKembalian = document.getElementById("text-kembalian");
+      if (kembalian < 0) {
+        textKembalian.innerText = "Uang Kurang (Rp " + Math.abs(kembalian).toLocaleString('id-ID') + ")";
+        textKembalian.style.color = "#dc3545";
+      } else {
+        textKembalian.innerText = "Rp " + kembalian.toLocaleString('id-ID');
+        textKembalian.style.color = "#28a745";
+      }
+    }
+
+    function konfirmasiBayarTunai() {
+      let totalTagihan = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      let uangDiterima = parseFloat(document.getElementById("input-uang-diterima").value) || 0;
+
+      if (uangDiterima < totalTagihan) {
+        alert("Uang pembayaran masih kurang!");
+        return;
+      }
+
+      let kembalian = uangDiterima - totalTagihan;
+      tutupModalTunai();
+      prosesPembayaranRawBT('Tunai', uangDiterima, kembalian);
+    }
+
+    function prosesPembayaranRawBT(metode, uangBayar = 0, uangKembali = 0) {
+      if (cart.length === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+      }
+
+      let noMejaInput = document.getElementById("input-no-meja").value.trim();
+      let noMeja = noMejaInput !== "" ? noMejaInput : "-";
+
+      let totalTransaksi = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      let transaksiHariIni = JSON.parse(localStorage.getItem("transaksi_goweer")) || [];
+      const waktuSekarang = new Date();
+      
+      const LEBAR_KERTAS = 32;
+
+      function buatBarisSejajar(kiri, kanan) {
+        let sisaSpasi = LEBAR_KERTAS - (kiri.length + kanan.length);
+        if (sisaSpasi < 1) sisaSpasi = 1;
+        return kiri + " ".repeat(sisaSpasi) + kanan + "\n";
+      }
+
+      function buatTeksTengah(teks) {
+        if (teks.length >= LEBAR_KERTAS) return teks + "\n";
+        let spasiSamping = Math.floor((LEBAR_KERTAS - teks.length) / 2);
+        return " ".repeat(spasiSamping) + teks + "\n";
+      }
+
+      let teksStruk = "";
+      
+      teksStruk += buatTeksTengah("GOWEER");
+      teksStruk += buatTeksTengah("Mie Level & Pangsit Basah");
+      teksStruk += buatTeksTengah("Tamkul Karangtalun, Imogiri");
+      teksStruk += buatTeksTengah("WA: 0878-3471-7881");
+      teksStruk += "--------------------------------\n";
+      
+      teksStruk += "Tgl  : " + waktuSekarang.toLocaleString('id-ID') + "\n";
+      teksStruk += "Meja : " + noMeja + "\n";
+      teksStruk += "Bayar: " + metode + "\n";
+      teksStruk += "--------------------------------\n";
+
+      cart.forEach(item => {
+        let subtotal = item.price * item.qty;
+        let hargaTeks = item.price === 0 ? "Gratis" : item.price.toLocaleString('id-ID');
+        let subTeks = item.price === 0 ? "Gratis" : "Rp " + subtotal.toLocaleString('id-ID');
+        
+        let teksKiri = item.qty + " x " + hargaTeks;
+        
+        teksStruk += item.name + "\n";
+        teksStruk += buatBarisSejajar(teksKiri, subTeks);
+      });
+
+      teksStruk += "--------------------------------\n";
+      teksStruk += buatBarisSejajar("TOTAL:", "Rp " + totalTransaksi.toLocaleString('id-ID'));
+      
+      if (metode === "Tunai") {
+        teksStruk += buatBarisSejajar("Tunai:", "Rp " + uangBayar.toLocaleString('id-ID'));
+        teksStruk += buatBarisSejajar("Kembali:", "Rp " + uangKembali.toLocaleString('id-ID'));
+      }
+
+      teksStruk += "--------------------------------\n";
+      
+      teksStruk += buatTeksTengah("Terima Kasih Atas");
+      teksStruk += buatTeksTengah("Kunjungan Anda!");
+      teksStruk += buatTeksTengah("IG: @miegoweer");
+      teksStruk += "\n\n\n";
+
+      let isoDate = formatKeISO(waktuSekarang);
+      let isoMonth = waktuSekarang.getFullYear() + "-" + String(waktuSekarang.getMonth() + 1).padStart(2, '0');
+
+      let dataBaru = {
+        idUnik: Date.now(),
+        waktu: waktuSekarang.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        tanggalObj: waktuSekarang.toISOString(),
+        tanggalFormatISO: isoDate,
+        bulanFormatISO: isoMonth,
+        tanggal: waktuSekarang.toLocaleDateString('id-ID'),
+        noMeja: noMeja,
+        metode: metode,
+        items: [...cart],
+        total: totalTransaksi
+      };
+
+      transaksiHariIni.push(dataBaru);
+      localStorage.setItem("transaksi_goweer", JSON.stringify(transaksiHariIni));
+
+      let apakahCetak = confirm("Transaksi berhasil disimpan! Apakah Anda ingin mencetak struk?");
+      
+      if (apakahCetak) {
+        try {
+          let base64Text = btoa(unescape(encodeURIComponent(teksStruk)));
+          let urlRawBT = "rawbt:base64," + base64Text;
+          window.location.href = urlRawBT;
+        } catch (e) {
+          alert("Gagal memproses cetak. Pastikan aplikasi RawBT terinstal.");
+        }
+      }
+
+      cart = [];
+      document.getElementById("input-no-meja").value = "";
+      updateKeranjang();
+    }
+
+    function bukaRekap(mode) {
+      currentMode = mode;
+      const modal = document.getElementById("rekap-modal");
+      const rekapItemList = document.getElementById("rekap-item-list");
+      const rekapTunai = document.getElementById("rekap-tunai");
+      const rekapQris = document.getElementById("rekap-qris");
+      const rekapTotalOmzet = document.getElementById("rekap-total-omzet");
+      const labelRincian = document.getElementById("label-rincian");
+      const labelTotalTeks = document.getElementById("label-total-teks");
+
+      const boxHarian = document.getElementById("box-filter-harian");
+      const boxRentang = document.getElementById("box-filter-rentang");
+
+      document.querySelectorAll('#rekap-modal .tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${mode}`).classList.add('active');
+
+      // Menampilkan input filter yang relevan
+      boxHarian.style.display = (mode === 'harian') ? 'block' : 'none';
+      boxRentang.style.display = (mode === 'rentang') ? 'block' : 'none';
+
+      let semuaTransaksi = JSON.parse(localStorage.getItem("transaksi_goweer")) || [];
+      let transaksiFilter = [];
+
+      if (mode === 'harian') {
+        let selectedDate = document.getElementById("filter-date").value;
+        transaksiFilter = semuaTransaksi.filter(t => {
+          if(t.tanggalFormatISO) return t.tanggalFormatISO === selectedDate;
+          let dateObj = new Date(t.tanggalObj);
+          return formatKeISO(dateObj) === selectedDate;
+        });
+
+        let tglArray = selectedDate.split("-");
+        let labelTgl = tglArray.length === 3 ? `${tglArray[2]}/${tglArray[1]}/${tglArray[0]}` : selectedDate;
+
+        labelRincian.innerText = `Penjualan Per-Item (${labelTgl}):`;
+        labelTotalTeks.innerText = "Total Tanggal Ini:";
+
+      } else if (mode === 'rentang') {
+        let dateStartStr = document.getElementById("filter-date-start").value;
+        let dateEndStr = document.getElementById("filter-date-end").value;
+
+        if (dateStartStr && dateEndStr) {
+          let startDate = new Date(dateStartStr + "T00:00:00");
+          let endDate = new Date(dateEndStr + "T23:59:59");
+
+          transaksiFilter = semuaTransaksi.filter(t => {
+            let tDate = new Date(t.tanggalObj);
+            return tDate >= startDate && tDate <= endDate;
+          });
+
+          let tglStartArr = dateStartStr.split("-");
+          let tglEndArr = dateEndStr.split("-");
+          let labelStart = `${tglStartArr[2]}/${tglStartArr[1]}/${tglStartArr[0]}`;
+          let labelEnd = `${tglEndArr[2]}/${tglEndArr[1]}/${tglEndArr[0]}`;
+
+          labelRincian.innerText = `Penjualan Per-Item (${labelStart} s/d ${labelEnd}):`;
+          labelTotalTeks.innerText = "Total Rentang Ini:";
+        }
+
+      } else if (mode === 'tahunan') {
+        transaksiFilter = semuaTransaksi;
+        labelRincian.innerText = "Penjualan Per-Item (Semua Data):";
+        labelTotalTeks.innerText = "Total Keseluruhan:";
+      }
+
+      rekapItemList.innerHTML = "";
+      let totalTunai = 0;
+      let totalQris = 0;
+
+      if (transaksiFilter.length === 0) {
+        rekapItemList.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#888;">Belum ada data penjualan pada periode ini.</td></tr>`;
+      } else {
+        transaksiFilter.forEach((trx) => {
+          if (trx.metode === "Tunai") totalTunai += trx.total;
+          else if (trx.metode === "QRIS") totalQris += trx.total;
+
+          let badgeClass = trx.metode === "Tunai" ? "badge-tunai" : "badge-qris";
+          let mejaTampil = trx.noMeja ? trx.noMeja : "-";
+
+          trx.items.forEach((item, index) => {
+            let totalHargaItem = item.price * item.qty;
+            rekapItemList.innerHTML += `
+              <tr>
+                <td><b>${item.name}</b></td>
+                <td style="text-align:center;">${item.qty}</td>
+                <td style="text-align:right;">Rp ${totalHargaItem.toLocaleString('id-ID')}</td>
+                <td style="text-align:center;"><span class="badge-pay ${badgeClass}">${trx.metode}</span></td>
+                <td style="text-align:center;"><b>${mejaTampil}</b></td>
+                <td style="text-align:center;">
+                  <button class="btn-hapus-trx" onclick="hapusItemLaporan(${trx.idUnik}, ${index})">Hapus</button>
+                </td>
+              </tr>
+            `;
+          });
+        });
+      }
+
+      let totalSemua = totalTunai + totalQris;
+      rekapTunai.innerText = "Rp " + totalTunai.toLocaleString('id-ID');
+      rekapQris.innerText = "Rp " + totalQris.toLocaleString('id-ID');
+      rekapTotalOmzet.innerText = "Rp " + totalSemua.toLocaleString('id-ID');
+      modal.style.display = "flex";
+    }
+
+    function hapusItemLaporan(idUnik, itemIndex) {
+      let semuaTransaksi = JSON.parse(localStorage.getItem("transaksi_goweer")) || [];
+      let trxTarget = semuaTransaksi.find(t => t.idUnik === idUnik);
+
+      if (trxTarget) {
+        let itemDihapus = trxTarget.items[itemIndex];
+        
+        if (confirm(`Apakah Anda yakin ingin menghapus item "${itemDihapus.name}" dari laporan?`)) {
+          let subtotalDihapus = itemDihapus.price * itemDihapus.qty;
+          trxTarget.total -= subtotalDihapus;
+          trxTarget.items.splice(itemIndex, 1);
+
+          if (trxTarget.items.length === 0) {
+            semuaTransaksi = semuaTransaksi.filter(t => t.idUnik !== idUnik);
+          }
+
+          localStorage.setItem("transaksi_goweer", JSON.stringify(semuaTransaksi));
+          bukaRekap(currentMode);
+        }
+      }
+    }
+
+    function eksporKeExcel() {
+      let semuaTransaksi = JSON.parse(localStorage.getItem("transaksi_goweer")) || [];
+      let transaksiFilter = [];
+      let suffixNama = currentMode;
+
+      if (currentMode === 'harian') {
+        let selectedDate = document.getElementById("filter-date").value;
+        suffixNama = `Harian_${selectedDate}`;
+        transaksiFilter = semuaTransaksi.filter(t => {
+          if(t.tanggalFormatISO) return t.tanggalFormatISO === selectedDate;
+          let dateObj = new Date(t.tanggalObj);
+          return formatKeISO(dateObj) === selectedDate;
+        });
+
+      } else if (currentMode === 'rentang') {
+        let dateStartStr = document.getElementById("filter-date-start").value;
+        let dateEndStr = document.getElementById("filter-date-end").value;
+        suffixNama = `Rentang_${dateStartStr}_sd_${dateEndStr}`;
+
+        if (dateStartStr && dateEndStr) {
+          let startDate = new Date(dateStartStr + "T00:00:00");
+          let endDate = new Date(dateEndStr + "T23:59:59");
+
+          transaksiFilter = semuaTransaksi.filter(t => {
+            let tDate = new Date(t.tanggalObj);
+            return tDate >= startDate && tDate <= endDate;
+          });
+        }
+
+      } else if (currentMode === 'tahunan') {
+        suffixNama = "Semua_Data";
+        transaksiFilter = semuaTransaksi;
+      }
+
+      if (transaksiFilter.length === 0) {
+        alert("Tidak ada data transaksi untuk diekspor pada periode ini!");
+        return;
+      }
+
+      let csvContent = "\uFEFF"; 
+      csvContent += "No;Tanggal;Waktu;No Meja;Metode Pembayaran;Nama Item;Harga Satuan;Qty;Subtotal Item\n";
+
+      let no = 1;
+
+      transaksiFilter.forEach((trx) => {
+        let meja = trx.noMeja ? trx.noMeja : "-";
+        trx.items.forEach((item) => {
+          let hargaSatuan = item.price;
+          let subtotalItem = item.price * item.qty;
+          
+          csvContent += `${no};${trx.tanggal};${trx.waktu};"${meja}";${trx.metode};"${item.name}";${hargaSatuan};${item.qty};${subtotalItem}\n`;
+          no++;
+        });
+      });
+
+      let blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      let link = document.createElement("a");
+      let url = URL.createObjectURL(blob);
+      
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Laporan_GOWEER_${suffixNama}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function tutupRekap() {
+      document.getElementById("rekap-modal").style.display = "none";
+    }
+
+    // Inisialisasi awal
+    inisialisasiDefaultDate();
+    tampilkanMenu();
+    muatLogo();
+  </script>
+</body>
+</html>
