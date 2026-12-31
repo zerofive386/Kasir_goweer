@@ -405,7 +405,7 @@
       🎤 Pesan Pakai Suara
     </button>
     <div id="voice-status" class="voice-status">
-      Contoh: "pb goju", "bolog", "aglio", "kari", "pg korea", "laksa", "buldak"
+      Contoh: "carbonara", "keju", "pb goju", "sp carbo", "bolog", "aglio", "kari", "laksa", "buldak", "mie ori", "mie chili"
     </div>
   </div>
 
@@ -567,36 +567,36 @@
       { id: 999, name: "Lain-lain (Ketik Manual)", price: "custom" }
     ];
 
-    // Daftar kata kunci suara terstruktur (PB / SP / PG / Mie Kuah)
+    // Daftar kata kunci suara (lengkap + singkatan PB/SP/PG + nama langsung)
     const voiceAliases = [
       // Pangsit Basah (PB)
-      { id: 21, phrases: ["pangsit basah saus padang", "pangsit saus padang", "pb saus padang", "pb padang"] },
-      { id: 22, phrases: ["pangsit basah jelethot", "pangsit basah jeletot", "pangsit jelethot", "pangsit jeletot", "pb jelethot", "pb jeletot", "pb jele"] },
-      { id: 19, phrases: ["pangsit basah cheese lava", "pangsit basah keju lava", "pangsit cheese lava", "pb cheese lava", "pb keju lava", "pb lava"] },
+      { id: 21, phrases: ["pangsit basah saus padang", "pangsit saus padang", "pb saus padang", "pb padang", "saus padang", "padang"] },
+      { id: 22, phrases: ["pangsit basah jelethot", "pangsit basah jeletot", "pangsit jelethot", "pangsit jeletot", "pb jelethot", "pb jeletot", "pb jele", "jelethot", "jeletot", "jele"] },
+      { id: 19, phrases: ["pangsit basah cheese lava", "pangsit basah keju lava", "pangsit cheese lava", "pb cheese lava", "pb keju lava", "pb lava", "cheese lava", "cis lava", "lava"] },
       { id: 18, phrases: ["pangsit basah chili oil", "pangsit basah cili oil", "pangsit chili oil", "pb chili oil", "pb cili oil", "pb chili", "pb cili"] },
-      { id: 11, phrases: ["pangsit basah gochujang", "pangsit basah gocujang", "pangsit gochujang", "pb gochujang", "pb gocujang", "pb gochu", "pb gocu", "pb goju"] },
-      { id: 12, phrases: ["pangsit basah carbonara", "pangsit basah karbonara", "pangsit carbonara", "pangsit karbonara", "pb carbonara", "pb karbonara", "pb carbo", "pb karbo", "pb karbu"] },
-      { id: 13, phrases: ["pangsit basah mentai", "pangsit mentai", "pb mentai"] },
-      { id: 20, phrases: ["pangsit basah keju", "pangsit keju", "pb keju"] },
+      { id: 11, phrases: ["pangsit basah gochujang", "pangsit basah gocujang", "pangsit gochujang", "pb gochujang", "pb gocujang", "pb gochu", "pb gocu", "pb goju", "gochujang", "gocujang", "gochu", "gocu", "goju"] },
+      { id: 12, phrases: ["pangsit basah carbonara", "pangsit basah karbonara", "pangsit carbonara", "pangsit karbonara", "pb carbonara", "pb karbonara", "pb carbo", "pb karbo", "pb karbu", "carbonara", "karbonara", "carbo", "karbo", "karbu"] },
+      { id: 13, phrases: ["pangsit basah mentai", "pangsit mentai", "pb mentai", "mentai"] },
+      { id: 20, phrases: ["pangsit basah keju", "pangsit keju", "pb keju", "keju"] },
 
       // Pangsit Goreng (PG)
-      { id: 10, phrases: ["pangsit goreng korea", "pangsit korea", "pg korea", "pg korean"] },
+      { id: 10, phrases: ["pangsit goreng saus korea", "pangsit goreng korea", "pangsit korea", "pg korea", "pg korean", "korea"] },
       { id: 14, phrases: ["pangsit goreng", "pg"] },
 
       // Spaghetti (SP)
-      { id: 3,  phrases: ["spaghetti bolognese", "spageti bolognese", "spageti bolones", "sp bolognese", "sp bolones", "sp bolog", "sp bolo", "bolog"] },
-      { id: 4,  phrases: ["spaghetti aglio olio", "spageti aglio olio", "sp aglio olio", "sp aglio", "aglio"] },
+      { id: 3,  phrases: ["spaghetti bolognese", "spageti bolognese", "spageti bolones", "sp bolognese", "sp bolones", "sp bolog", "sp bolo", "bolognese", "bolones", "bolog", "bolo"] },
+      { id: 4,  phrases: ["spaghetti aglio olio", "spageti aglio olio", "sp aglio olio", "sp aglio", "aglio olio", "aglio"] },
       { id: 5,  phrases: ["spaghetti carbonara", "spageti carbonara", "spageti karbonara", "sp carbonara", "sp karbonara", "sp carbo", "sp karbo", "sp karbu"] },
 
-      // Mie Kuah (cukup kata belakangnya)
+      // Mie Kuah
       { id: 8,  phrases: ["pangsit kuah cuanki", "pangsit cuanki", "cuanki"] },
       { id: 6,  phrases: ["mie kuah pedas laksa", "mi kuah pedas laksa", "mie laksa", "mi laksa", "laksa"] },
       { id: 7,  phrases: ["korean noodle soup", "korean noodle", "noodle soup", "noodle", "buldak"] },
       { id: 9,  phrases: ["mie kuah kari creamy", "mi kuah kari creamy", "kari creamy", "kari crimy", "kari"] },
 
-      // Mie Level
-      { id: 1,  phrases: ["mie original", "mi original", "mie ori", "mi ori", "ori"] },
-      { id: 2,  phrases: ["mie chili oil", "mi chili oil", "mie cili oil", "mi cili oil", "mie chili", "mi chili", "mie cili", "mi cili"] },
+      // Mie Level & Mie Chili Oil
+      { id: 1,  phrases: ["mie original", "mi original", "mie ori", "mi ori", "mie level", "mi level", "original", "ori"] },
+      { id: 2,  phrases: ["mie chili oil", "mi chili oil", "mie cili oil", "mi cili oil", "mie chili", "mi chili", "mie cili", "mi cili", "chili oil", "cili oil"] },
 
       // Minuman
       { id: 15, phrases: ["es teh", "esteh", "es te", "teh"] },
@@ -792,7 +792,7 @@
         statusEl.innerHTML = pesan;
         return true;
       } else {
-        statusEl.innerHTML = `❓ Menu belum dikenali dari: "<b>${teksAsli}</b>"<br>Coba sebut: "pb goju", "bolog", "aglio", "kari", "pg korea", "laksa", "buldak".`;
+        statusEl.innerHTML = `❓ Menu belum dikenali dari: "<b>${teksAsli}</b>"<br>Coba sebut: "carbonara", "keju", "pb goju", "sp carbo", "bolog", "aglio", "kari", "laksa", "buldak".`;
         return false;
       }
     }
