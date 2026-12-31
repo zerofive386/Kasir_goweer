@@ -53,7 +53,7 @@
       display: inline-block;
     }
 
-    /* Styling Fitur Input Dikte Otomatis */
+    /* Styling Fitur Tombol Suara Langsung (Tanpa Keyboard) */
     .voice-box {
       background: white;
       border: 1px solid #ddd;
@@ -61,18 +61,31 @@
       padding: 10px;
       margin-bottom: 10px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      text-align: center;
     }
-    .input-dikte {
+    .btn-voice {
       width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      font-size: 13px;
-      border: 2px solid #111;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
       border-radius: 6px;
-      outline: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    .input-dikte:focus {
-      border-color: #ff4d4d;
+    .btn-voice.listening {
+      background: #ff4d4d;
+      animation: pulse-mic 1.2s infinite;
+    }
+    @keyframes pulse-mic {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
     }
     .voice-status {
       font-size: 11px;
@@ -386,17 +399,11 @@
     </div>
   </header>
 
-  <!-- FITUR INPUT PESANAN VIA DIKTE KEYBOARD HP (OTOMATIS MASUK) -->
+  <!-- FITUR TOMBOL MIC LANGSUNG (1X KETUK, TANPA KEYBOARD) -->
   <div class="voice-box">
-    <input
-      type="text"
-      id="input-dikte"
-      class="input-dikte"
-      placeholder="Ketuk lalu tekan mic di keyboard HP (otomatis masuk)..."
-      autocomplete="off"
-      oninput="jadwalProsesOtomatis()"
-      onkeydown="if(event.key==='Enter'){ clearTimeout(timerDikte); prosesDariDikte(); }"
-    >
+    <button type="button" id="btn-voice" class="btn-voice" onclick="mulaiDengarSuara()">
+      🎤 Pesan Pakai Suara
+    </button>
     <div id="voice-status" class="voice-status">
       Contoh: "pb goju", "bolog", "aglio", "kari", "pg korea", "laksa", "buldak"
     </div>
@@ -560,7 +567,7 @@
       { id: 999, name: "Lain-lain (Ketik Manual)", price: "custom" }
     ];
 
-    // Daftar kata kunci suara/dikte terstruktur (PB / SP / PG / Mie Kuah)
+    // Daftar kata kunci suara terstruktur (PB / SP / PG / Mie Kuah)
     const voiceAliases = [
       // Pangsit Basah (PB)
       { id: 21, phrases: ["pangsit basah saus padang", "pangsit saus padang", "pb saus padang", "pb padang"] },
@@ -599,33 +606,64 @@
 
     let cart = [];
     let currentMode = 'harian';
-    let timerDikte = null;
+    let recognition = null;
+    let sedangMendengar = false;
 
     // =========================================================
-    // FITUR PROSES PESANAN OTOMATIS DARI KOTAK DIKTE KEYBOARD
+    // FITUR INPUT SUARA LANGSUNG (WEB SPEECH API - HTTPS)
     // =========================================================
-    function jadwalProsesOtomatis() {
-      clearTimeout(timerDikte);
-      const inputEl = document.getElementById("input-dikte");
+    function mulaiDengarSuara() {
+      const btn = document.getElementById("btn-voice");
       const statusEl = document.getElementById("voice-status");
-      const teks = inputEl.value.trim();
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-      if (!teks) return;
+      if (!SpeechRecognition) {
+        statusEl.innerHTML = "⚠️ Browser ini belum mendukung perintah suara langsung. Gunakan Chrome terbaru.";
+        return;
+      }
 
-      statusEl.innerHTML = "⏳ Menunggu kalimat selesai...";
-      timerDikte = setTimeout(() => {
-        prosesDariDikte();
-      }, 1300);
-    }
+      if (sedangMendengar && recognition) {
+        recognition.stop();
+        return;
+      }
 
-    function prosesDariDikte() {
-      const inputEl = document.getElementById("input-dikte");
-      const teks = inputEl.value.trim();
-      if (!teks) return;
+      recognition = new SpeechRecognition();
+      recognition.lang = "id-ID";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
 
-      const berhasil = prosesPerintahSuara(teks);
-      if (berhasil) {
-        inputEl.value = "";
+      recognition.onstart = function() {
+        sedangMendengar = true;
+        btn.classList.add("listening");
+        btn.innerHTML = "🔴 Mendengarkan... (ketuk utk berhenti)";
+        statusEl.innerHTML = "Silakan ucapkan pesanan...";
+      };
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        prosesPerintahSuara(transcript);
+      };
+
+      recognition.onerror = function(event) {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          statusEl.innerHTML = "⚠️ Izin mikrofon ditolak. Pastikan dibuka lewat <b>HTTPS</b> & izinkan mikrofon di Chrome.";
+        } else if (event.error === "no-speech") {
+          statusEl.innerHTML = "Tidak ada suara terdeteksi. Coba ketuk tombol lalu bicara lebih dekat.";
+        } else {
+          statusEl.innerHTML = "⚠️ Gagal membaca suara: " + event.error;
+        }
+      };
+
+      recognition.onend = function() {
+        sedangMendengar = false;
+        btn.classList.remove("listening");
+        btn.innerHTML = "🎤 Pesan Pakai Suara";
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        statusEl.innerHTML = "⚠️ Gagal memulai mikrofon. Coba ulangi.";
       }
     }
 
@@ -642,7 +680,6 @@
         "sebelas": "11"
       };
 
-      // Ubah "dua belas" terlebih dahulu sebelum "dua"
       hasil = hasil.replace(/\bdua belas\b/g, "12");
       Object.keys(petaAngka).forEach(kata => {
         const regex = new RegExp(`\\b${kata}\\b`, "g");
@@ -679,7 +716,7 @@
         teks = teks.replace(/\b(makan di tempat|makan ditempat|dine in|dinein)\b/g, " ");
       }
 
-      // 2. Deteksi catatan level / pedas / cabe SEBELUM mencari qty agar angka level/cabe tidak tertukar jadi jumlah pesanan
+      // 2. Deteksi catatan level / pedas / cabe SEBELUM mencari qty
       const catatanArray = [];
       const regexLevel = teks.match(/\b(?:level|lvl|lev)\s*([0-3])\b/);
       if (regexLevel) {
@@ -700,7 +737,7 @@
       }
       const catatanGabungan = catatanArray.join(", ");
 
-      // 3. Cocokkan frasa menu (buat daftar terurut dari frasa terpanjang)
+      // 3. Cocokkan frasa menu (diurutkan dari yang paling panjang)
       const daftarFrasa = [];
       voiceAliases.forEach(entry => {
         entry.phrases.forEach(phrase => {
@@ -720,17 +757,14 @@
 
         if (match) {
           let qty = 1;
-          // Cek angka setelah nama menu (contoh: "pb keju 2")
           if (match[2]) {
             qty = parseInt(match[2].trim(), 10);
           } else if (match[1]) {
-            // Cek angka sebelum nama menu (contoh: "2 pb keju")
             const angkaDepan = match[1].match(/\d+/);
             if (angkaDepan) qty = parseInt(angkaDepan[0], 10);
           }
           if (isNaN(qty) || qty < 1) qty = 1;
 
-          // Tempelkan catatan level/cabe/pedas ke menu makanan pertama (bukan minuman)
           const isMinuman = [15, 16, 17].includes(item.id);
           const catatanMenu = (!isMinuman && !catatanSudahDipakai && catatanGabungan) ? catatanGabungan : "";
           if (catatanMenu) catatanSudahDipakai = true;
@@ -743,7 +777,6 @@
             menuDitambahkan.push(`${labelNama} (x${qty})`);
           }
 
-          // Hapus bagian yang sudah cocok agar tidak terdeteksi ganda
           teksKerja = teksKerja.replace(match[0], " ");
         }
       });
@@ -780,7 +813,6 @@
       updateKeranjang();
     }
 
-    // Helper untuk mengubah tanggal menjadi format ISO (YYYY-MM-DD)
     function formatKeISO(d) {
       let date = new Date(d);
       let year = date.getFullYear();
@@ -789,7 +821,6 @@
       return `${year}-${month}-${day}`;
     }
 
-    // Inisialisasi tanggal default saat aplikasi dibuka
     function inisialisasiDefaultDate() {
       const today = new Date();
       const isoToday = formatKeISO(today);
@@ -1087,7 +1118,6 @@
       document.querySelectorAll('#rekap-modal .tab-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById(`tab-${mode}`).classList.add('active');
 
-      // Menampilkan input filter yang relevan
       boxHarian.style.display = (mode === 'harian') ? 'block' : 'none';
       boxRentang.style.display = (mode === 'rentang') ? 'block' : 'none';
 
